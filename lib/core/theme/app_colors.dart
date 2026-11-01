@@ -13,4 +13,12 @@ class AppColors {
   static const border = Color(0xFFE2E8F0);
   static const textSecondary = Color(0xFF64748B);
   static const textSubtle = Color(0xFF94A3B8);
+
+  //Priority Chips: tinted fill + stronger text
+  static const highText = Color(0xFFDC2626);
+  static const highFill = Color(0x14EF4444);
+  static const mediumText = Color(0xFFD97706);
+  static const mediumFill = Color(0x14F59E0B);
+  static const lowText = Color(0xFF475569);
+  static const lowFill = Color(0xFFF1F5F9);
 }
