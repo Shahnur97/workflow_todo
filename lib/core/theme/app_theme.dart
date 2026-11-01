@@ -23,6 +23,24 @@ class AppTheme {
         labelLarge: AppTextStyle.labelLg,
         labelSmall: AppTextStyle.labelSm,
       ),
+
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppColors.card,
+        indicatorColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected ? AppColors.primary : AppColors.textSecondary,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return AppTextStyle.labelSm.copyWith(
+            color: selected ? AppColors.primary : AppColors.textSecondary,
+          );
+        }),
+      ),
     );
   }
 }
