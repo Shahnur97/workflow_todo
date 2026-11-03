@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:workflow_todo/core/theme/app_colors.dart';
 import 'package:workflow_todo/core/theme/app_text_style.dart';
 import 'package:workflow_todo/features/tasks/providers/task_provider.dart';
+import 'package:workflow_todo/features/tasks/widgets/completed_section.dart';
 import 'package:workflow_todo/features/tasks/widgets/task_card.dart';
 import 'package:workflow_todo/features/tasks/widgets/task_chip_bar.dart';
 import 'package:workflow_todo/features/tasks/widgets/task_header.dart';
@@ -30,7 +31,9 @@ class TaskScreen extends StatelessWidget {
             style: AppTextStyle.bodyMd.copyWith(color: AppColors.textSecondary),
           ),
         for(final t in provider.filteredActiveTasks)
-          TaskCard(task: t)
+          TaskCard(task: t),
+        const SizedBox(height: 24),
+        const CompletedSection(),
       ],
     );
   }
