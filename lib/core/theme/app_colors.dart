@@ -21,4 +21,5 @@ class AppColors {
   static const mediumFill = Color(0x14F59E0B);
   static const lowText = Color(0xFF475569);
   static const lowFill = Color(0xFFF1F5F9);
+  static const chipFill = Color(0xFFEEF2FF);
 }

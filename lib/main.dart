@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:workflow_todo/app_shell/app_shell_screen.dart';
+import 'package:workflow_todo/features/tasks/providers/task_provider.dart';
+import 'core/theme/app_theme.dart';
 
 void main() {
   runApp(const WorkFlow());
@@ -9,8 +13,13 @@ class WorkFlow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
+    return ChangeNotifierProvider(
+      create: (_) => TaskProvider(),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        home: AppShellScreen(),
+      ),
     );
   }
 }
