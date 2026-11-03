@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/task_model.dart';
+import 'package:uuid/uuid.dart';
 
 enum TaskChips { all, priority, work, personal }
 
@@ -43,6 +44,27 @@ class TaskProvider with ChangeNotifier {
     final i = _tasks.indexWhere((t) => t.id == id);
     if (i == -1) return;
     _tasks[i] = _tasks[i].copyWith(isCompleted: !_tasks[i].isCompleted);
+    notifyListeners();
+  }
+
+  void addTask({
+    required String title,
+    String notes = "",
+    DateTime? dueDate,
+    Priority priority = Priority.medium,
+    String category = "Personal",
+  }) {
+    final now = DateTime.now();
+    _tasks.add(
+      Task(
+        id: const Uuid().v4(),
+        title: title,
+        notes: notes,
+        category: category,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
     notifyListeners();
   }
 

@@ -15,7 +15,7 @@ class TaskScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<TaskProvider>();
     return ListView(
-      padding: EdgeInsets.all(20),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 50),
       children: [
         TaskHeader(userName: 'Niyom', taskCount: provider.activeTasks.length),
         const SizedBox(height: 20),
