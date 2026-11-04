@@ -14,6 +14,9 @@ class TaskScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TaskProvider>();
+    if (provider.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
     return ListView(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 50),
       children: [
@@ -30,8 +33,7 @@ class TaskScreen extends StatelessWidget {
             'Nothing here. Enjoy the calm',
             style: AppTextStyle.bodyMd.copyWith(color: AppColors.textSecondary),
           ),
-        for(final t in provider.filteredActiveTasks)
-          TaskCard(task: t),
+        for (final t in provider.filteredActiveTasks) TaskCard(task: t),
         const SizedBox(height: 24),
         const CompletedSection(),
       ],

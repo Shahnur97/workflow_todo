@@ -40,7 +40,7 @@ class CompletedTask extends StatelessWidget {
             ),
           ),
           Text(
-            DateFormat('h:mm:a').format(task.updatedAt),
+            DateFormat('h:mm a').format(task.updatedAt),
             style: AppTextStyle.labelSm,
           ),
         ],
