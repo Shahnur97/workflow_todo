@@ -1,14 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:workflow_todo/features/tasks/repositories/task_repositories.dart';
 import '../models/task_model.dart';
 import 'package:uuid/uuid.dart';
+import 'dart:async';
 
 enum TaskChips { all, priority, work, personal }
 
 class TaskProvider with ChangeNotifier {
   final List<Task> _tasks = [];
+  final TaskRepository _repo = TaskRepository();
+  bool _isLoading = true;
+  bool get isLoading => _isLoading;
 
   TaskProvider() {
-    _tasks.addAll(_sampletasks());
+    _load();
+  }
+
+  Future<void> _load() async {
+    _tasks.addAll(await _repo.getAll());
+    debugPrint('loaded ${_tasks.length} tasks');
+    _isLoading = false;
+    notifyListeners();
   }
 
   List<Task> get tasks => List.unmodifiable(_tasks);
@@ -44,6 +56,7 @@ class TaskProvider with ChangeNotifier {
     final i = _tasks.indexWhere((t) => t.id == id);
     if (i == -1) return;
     _tasks[i] = _tasks[i].copyWith(isCompleted: !_tasks[i].isCompleted);
+    _repo.update(_tasks[i]);
     notifyListeners();
   }
 
@@ -55,61 +68,18 @@ class TaskProvider with ChangeNotifier {
     String category = "Personal",
   }) {
     final now = DateTime.now();
-    _tasks.add(
-      Task(
-        id: const Uuid().v4(),
-        title: title,
-        notes: notes,
-        category: category,
-        createdAt: now,
-        updatedAt: now,
-      ),
+    final task = Task(
+      id: const Uuid().v4(),
+      title: title,
+      notes: notes,
+      priority: priority,
+      category: category,
+      dueDate: dueDate,
+      createdAt: now,
+      updatedAt: now,
     );
+    _tasks.add(task);
+    _repo.insert(task);
     notifyListeners();
-  }
-
-  static List<Task> _sampletasks() {
-    final now = DateTime.now();
-    DateTime today(int h, int m) =>
-        DateTime(now.year, now.month, now.day, h, m);
-
-    return [
-      Task(
-        id: "1",
-        title: "Finalize Q4 Product Roadmap",
-        priority: Priority.high,
-        category: "Work",
-        dueDate: today(10, 30),
-        createdAt: now,
-        updatedAt: now,
-      ),
-      Task(
-        id: "2",
-        title: "Review mobile wireframes with Elena",
-        priority: Priority.medium,
-        category: "Work",
-        dueDate: today(14, 0),
-        createdAt: now,
-        updatedAt: now,
-      ),
-      Task(
-        id: "3",
-        title: "Pick up dry cleaning & groceries",
-        priority: Priority.low,
-        category: "Personal",
-        dueDate: today(17, 0),
-        createdAt: now,
-        updatedAt: now,
-      ),
-      Task(
-        id: "4",
-        title: "Submit design system audit",
-        priority: Priority.medium,
-        category: "Work",
-        dueDate: today(8, 45),
-        createdAt: now,
-        updatedAt: now,
-      ),
-    ];
   }
 }

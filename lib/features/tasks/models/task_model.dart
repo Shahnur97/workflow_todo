@@ -4,7 +4,6 @@ class Task {
   final String id;
   final String title;
   final String notes;
-  // final DateTime dueDate;
   final DateTime? dueDate;
   final Priority priority;
   final String category;
@@ -15,11 +14,11 @@ class Task {
   const Task({
     required this.id,
     required this.title,
-    this.notes = "", // required this.notes,
-    this.dueDate, // required this.dueDate,
-    this.priority = Priority.medium, // required this.priority,
-    this.category = "Personal", // required this.category,
-    this.isCompleted = false, // required this.isCompleted,
+    this.notes = "",
+    this.dueDate,
+    this.priority = Priority.medium,
+    this.category = "Personal",
+    this.isCompleted = false,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -44,4 +43,30 @@ class Task {
       updatedAt: DateTime.now(),
     );
   }
+
+    Map<String, Object?> toMap() => {
+        'id': id,
+        'title': title,
+        'notes': notes,
+        'due_date': dueDate?.toIso8601String(),
+        'priority': priority.name,
+        'category': category,
+        'is_completed': isCompleted ? 1 : 0,
+        'created_at': createdAt.toIso8601String(),
+        'updated_at': updatedAt.toIso8601String(),
+      };
+
+  factory Task.fromMap(Map<String, Object?> m) => Task(
+        id: m['id'] as String,
+        title: m['title'] as String,
+        notes: m['notes'] as String,
+        dueDate: m['due_date'] == null
+            ? null
+            : DateTime.parse(m['due_date'] as String),
+        priority: Priority.values.byName(m['priority'] as String),
+        category: m['category'] as String,
+        isCompleted: m['is_completed'] == 1,
+        createdAt: DateTime.parse(m['created_at'] as String),
+        updatedAt: DateTime.parse(m['updated_at'] as String),
+      );
 }
