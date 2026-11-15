@@ -60,6 +60,11 @@ class TaskProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Task? taskById(String id) {
+    final i = _tasks.indexWhere((t) => t.id == id);
+    return i == -1 ? null : _tasks[i];
+  }
+
   void addTask({
     required String title,
     String notes = "",
