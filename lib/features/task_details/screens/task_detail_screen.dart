@@ -23,7 +23,11 @@ class TaskDetailScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.card,
         elevation: 0,
-        leading: IconButton(onPressed: ()=> Navigator.pop(context), icon: Icon(Icons.arrow_back_ios_new), color: Colors.black,),
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: Icon(Icons.arrow_back_ios_new),
+          color: Colors.black,
+        ),
         title: Text('Task Detail', style: AppTextStyle.headlineMd),
       ),
       body: ListView(
@@ -32,6 +36,8 @@ class TaskDetailScreen extends StatelessWidget {
           Text(task.category.toUpperCase(), style: AppTextStyle.labelSm),
           const SizedBox(height: 12),
           _MainCard(task: task),
+          const SizedBox(height: 20),
+          _ActionButtons(task: task,),
         ],
       ),
     );
@@ -116,6 +122,98 @@ class _MainCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ActionButtons extends StatelessWidget {
+  final Task task;
+  const _ActionButtons({required this.task});
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final provider = context.read<TaskProvider>();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete task?'),
+        content: const Text('This can not be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: AppColors.highText),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    Navigator.pop(context);
+    provider.deleteTask(task.id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+    );
+    return Column(
+      children: [
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: FilledButton.icon(
+            onPressed: () =>
+                context.read<TaskProvider>().toggleCompleted(task.id),
+            icon: Icon(
+              task.isCompleted ? Icons.undo : Icons.check_circle_outline,
+            ),
+            label: Text(
+              task.isCompleted ? 'Mark Incompleted' : 'Mark Completed',
+            ),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.ink,
+              shape: shape,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: null, //wired up in the next part
+                icon: const Icon(Icons.archive_outlined),
+                label: const Text('Archive'),
+                style: OutlinedButton.styleFrom(
+                  maximumSize: Size.fromHeight(48),
+                  shape: shape,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _confirmDelete(context),
+                icon: Icon(Icons.delete_outline, color: AppColors.highText),
+                label: const Text(
+                  'Delete',
+                  style: TextStyle(color: AppColors.highText),
+                ),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: Size.fromHeight(48),
+                  shape: shape,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

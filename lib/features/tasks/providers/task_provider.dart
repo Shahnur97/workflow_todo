@@ -87,4 +87,10 @@ class TaskProvider with ChangeNotifier {
     _repo.insert(task);
     notifyListeners();
   }
+
+  void deleteTask(String id) {
+    _tasks.removeWhere((t) => t.id == id);
+    _repo.delete(id);
+    notifyListeners();
+  }
 }

@@ -24,4 +24,9 @@ class TaskRepository {
       whereArgs: [task.id],
     );
   }
+
+  Future<void> delete(String id) async {
+    final db = await AppDatabase.instance.database;
+    await db.delete('tasks', where: 'id = ?', whereArgs: [id]);
+  }
 }
