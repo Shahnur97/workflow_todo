@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:workflow_todo/features/tasks/models/subtask_model.dart';
+import 'package:workflow_todo/features/tasks/repositories/subtask_repository.dart';
 import 'package:workflow_todo/features/tasks/repositories/task_repositories.dart';
 import '../models/task_model.dart';
 import 'package:uuid/uuid.dart';
 import 'dart:async';
 
-enum TaskChips { all, priority, work, personal }
+enum TaskChips { all, priority, work, personal } //Claude says it TaskFilter
 
 class TaskProvider with ChangeNotifier {
   final List<Task> _tasks = [];
@@ -18,14 +20,19 @@ class TaskProvider with ChangeNotifier {
 
   Future<void> _load() async {
     _tasks.addAll(await _repo.getAll());
+    for (final s in await _subRepo.getAll()) {
+      _subtasks.putIfAbsent(s.taskId, () => []).add(s);
+    }
     debugPrint('loaded ${_tasks.length} tasks');
     _isLoading = false;
     notifyListeners();
   }
 
   List<Task> get tasks => List.unmodifiable(_tasks);
-  List<Task> get activeTasks => _tasks.where((t) => !t.isCompleted).toList();
-  List<Task> get completedTasks => _tasks.where((t) => t.isCompleted).toList();
+  List<Task> get activeTasks =>
+      _tasks.where((t) => !t.isCompleted && !t.isArchived).toList();
+  List<Task> get completedTasks =>
+      _tasks.where((t) => t.isCompleted && !t.isArchived).toList();
 
   TaskChips _filter = TaskChips.all;
   TaskChips get filter => _filter;
@@ -91,6 +98,44 @@ class TaskProvider with ChangeNotifier {
   void deleteTask(String id) {
     _tasks.removeWhere((t) => t.id == id);
     _repo.delete(id);
+    _subtasks.remove(id);
+    notifyListeners();
+  }
+
+  void archivedTask(String id) {
+    final i = _tasks.indexWhere((t) => t.id == id);
+    if (i == -1) return;
+    _tasks[i] = _tasks[i].copyWith(isArchived: true);
+    _repo.update(_tasks[i]);
+    notifyListeners();
+  }
+
+  final SubtaskRepository _subRepo = SubtaskRepository();
+  final Map<String, List<Subtask>> _subtasks = {};
+  List<Subtask> subtasksFor(String taskId) =>
+      List.unmodifiable(_subtasks[taskId] ?? const []);
+
+  void addSubtask(String taskId, String title) {
+    final now = DateTime.now();
+    final s = Subtask(
+      id: const Uuid().v4(),
+      taskId: taskId,
+      title: title,
+      createdAt: now,
+      updatedAt: now,
+    );
+    _subtasks.putIfAbsent(taskId, () => []).add(s);
+    _subRepo.insert(s);
+    notifyListeners();
+  }
+
+  void toggleSubtask(String taskId, String subtaskId) {
+    final list = _subtasks[taskId];
+    if(list == null) return;
+    final i = list.indexWhere((s) => s.id == subtaskId);
+    if (i == -1) return;
+    list[i] = list[i].copyWith(isDone: !list[i].isDone);
+    _subRepo.update(list[i]);
     notifyListeners();
   }
 }

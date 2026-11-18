@@ -37,7 +37,9 @@ class TaskDetailScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _MainCard(task: task),
           const SizedBox(height: 20),
-          _ActionButtons(task: task,),
+          _ActionButtons(task: task),
+          const SizedBox(height: 16),
+          _ChecklistCard(taskId: task.id),
         ],
       ),
     );
@@ -187,7 +189,11 @@ class _ActionButtons extends StatelessWidget {
           children: [
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: null, //wired up in the next part
+                onPressed: () {
+                  final provider = context.read<TaskProvider>();
+                  Navigator.pop(context);
+                  provider.archivedTask(task.id);
+                },
                 icon: const Icon(Icons.archive_outlined),
                 label: const Text('Archive'),
                 style: OutlinedButton.styleFrom(
@@ -214,6 +220,109 @@ class _ActionButtons extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _ChecklistCard extends StatefulWidget {
+  final String taskId;
+  const _ChecklistCard({required this.taskId});
+
+  @override
+  State<_ChecklistCard> createState() => _ChecklistCardState();
+}
+
+class _ChecklistCardState extends State<_ChecklistCard> {
+  final _ctrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _add() {
+    final title = _ctrl.text.trim();
+    if (title.isEmpty) return;
+    context.read<TaskProvider>().addSubtask(widget.taskId, title);
+    _ctrl.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final subtasks = context.watch<TaskProvider>().subtasksFor(widget.taskId);
+    final done = subtasks.where((s) => s.isDone).length;
+    final progress = subtasks.isEmpty ? 0.0 : done / subtasks.length;
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.checklist, size: 20, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text('Checklist', style: AppTextStyle.headlineMd),
+              ),
+              Text('$done of ${subtasks.length} completed',
+                  style: AppTextStyle.labelSm),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 6,
+              backgroundColor: AppColors.chipFill,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final s in subtasks)
+
+            Material(
+              color: Colors.transparent,
+              child: CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: s.isDone,
+                onChanged: (_) => context
+                    .read<TaskProvider>()
+                    .toggleSubtask(widget.taskId, s.id),
+                title: Text(
+                  s.title,
+                  style: AppTextStyle.bodyMd.copyWith(
+                    decoration: s.isDone ? TextDecoration.lineThrough : null,
+                    color: s.isDone ? AppColors.textSubtle : AppColors.ink,
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _ctrl,
+            textCapitalization: TextCapitalization.sentences,
+            onSubmitted: (_) => _add(),
+            decoration: InputDecoration(
+              hintText: 'Add a subtask...',
+              filled: true,
+              fillColor: AppColors.chipFill,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+              suffixIcon: TextButton(onPressed: _add, child: const Text('Add')),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
