@@ -3,6 +3,7 @@ import 'package:workflow_todo/core/theme/app_colors.dart';
 import 'package:workflow_todo/features/tasks/screens/tasks_screen.dart';
 import 'package:workflow_todo/features/tasks/widgets/new_task_sheet.dart';
 import 'placeholder_screen.dart';
+import '../features/lists/screens/lists_screen.dart';
 
 class AppShellScreen extends StatefulWidget {
   const AppShellScreen({super.key});
@@ -16,7 +17,7 @@ class _AppShellState extends State<AppShellScreen> {
 
   final _screens = const [
     TaskScreen(),
-    PlaceholderScreen(title: 'Lists'),
+    ListsScreen(),
     PlaceholderScreen(title: 'Insigths'),
   ];
   @override

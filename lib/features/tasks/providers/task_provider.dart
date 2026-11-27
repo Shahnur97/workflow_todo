@@ -8,6 +8,8 @@ import 'dart:async';
 
 enum TaskChips { all, priority, work, personal } //Claude says it TaskFilter
 
+enum Bucket { today, week, month, dues }
+
 class TaskProvider with ChangeNotifier {
   final List<Task> _tasks = [];
   final TaskRepository _repo = TaskRepository();
@@ -131,11 +133,42 @@ class TaskProvider with ChangeNotifier {
 
   void toggleSubtask(String taskId, String subtaskId) {
     final list = _subtasks[taskId];
-    if(list == null) return;
+    if (list == null) return;
     final i = list.indexWhere((s) => s.id == subtaskId);
     if (i == -1) return;
     list[i] = list[i].copyWith(isDone: !list[i].isDone);
     _subRepo.update(list[i]);
     notifyListeners();
   }
+
+  // for List screen....................
+  bool _inBucket(Task t, Bucket bucket) {
+    final due = t.dueDate;
+    if (due == null) return false;
+
+    final now = DateTime.now();
+    final startOfToday = DateTime(now.year, now.month, now.day);
+
+    switch (bucket) {
+      case Bucket.today:
+        return due.year == now.year &&
+            due.month == now.month &&
+            due.day == due.day;
+      case Bucket.week:
+        final end = DateTime(now.year, now.month, now.day + 7);
+        return !due.isBefore(startOfToday) && due.isBefore(end);
+      case Bucket.month:
+        final endMonth = DateTime(now.year, now.month, now.day + 30);
+        return !due.isBefore(startOfToday) && due.isBefore(endMonth);
+      case Bucket.dues:
+        return due.isBefore(now);
+    }
+  }
+
+  int countForBucket(Bucket bucket) =>
+      activeTasks.where((t) => _inBucket(t, bucket)).length;
+
+  List<Task> taskInBucket(Bucket bucket) =>
+      activeTasks.where((t) => _inBucket(t, bucket)).toList()
+        ..sort((x, y) => x.dueDate!.compareTo(y.dueDate!));
 }

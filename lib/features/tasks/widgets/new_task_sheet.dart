@@ -6,7 +6,7 @@ import 'package:workflow_todo/core/theme/app_text_style.dart';
 import 'package:workflow_todo/features/tasks/providers/task_provider.dart';
 import '../models/task_model.dart';
 
-Future<void> showNewTaskSheet(BuildContext context) {
+Future<void> showNewTaskSheet(BuildContext context, {DateTime? initialDue}) {
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -14,12 +14,13 @@ Future<void> showNewTaskSheet(BuildContext context) {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (_) => const NewTaskSheet(),
+    builder: (_) => NewTaskSheet(initialDue: initialDue),
   );
 }
 
 class NewTaskSheet extends StatefulWidget {
-  const NewTaskSheet({super.key});
+  final DateTime? initalDue;
+  const NewTaskSheet({super.key, this.initalDue, DateTime? initialDue});
 
   @override
   State<NewTaskSheet> createState() => NewTaskSheetState();
@@ -38,7 +39,7 @@ class NewTaskSheetState extends State<NewTaskSheet> {
   void initState() {
     super.initState();
     final n = DateTime.now();
-    _dueDate = DateTime(n.year, n.month, n.day, 17, 0);
+    _dueDate = widget.initalDue ?? DateTime(n.year, n.month, n.day, 17, 0);
   }
 
   @override
@@ -69,7 +70,7 @@ class NewTaskSheetState extends State<NewTaskSheet> {
       context: context,
       firstDate: DateTime.now().subtract(const Duration(days: 365)),
       lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
-      initialDate: _dueDate 
+      initialDate: _dueDate,
     );
     if (date == null || !mounted) return;
 
@@ -138,7 +139,9 @@ class NewTaskSheetState extends State<NewTaskSheet> {
             const SizedBox(height: 16),
             Row(
               children: [
-                Expanded(child: Text('New Task', style: AppTextStyle.headlineMd)),
+                Expanded(
+                  child: Text('New Task', style: AppTextStyle.headlineMd),
+                ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
                   icon: Icon(Icons.close),
@@ -158,7 +161,7 @@ class NewTaskSheetState extends State<NewTaskSheet> {
                 error: _showError ? 'Please enter a title' : null,
               ),
             ),
-        
+
             const SizedBox(height: 16),
             Text('NOTES (OPTIONAL)', style: AppTextStyle.labelSm),
             const SizedBox(height: 8),
@@ -168,7 +171,7 @@ class NewTaskSheetState extends State<NewTaskSheet> {
               textCapitalization: TextCapitalization.sentences,
               decoration: _decoration('Add subtle details, checklist links...'),
             ),
-        
+
             const SizedBox(height: 16),
             Text('DUE DATE', style: AppTextStyle.labelSm),
             const SizedBox(height: 8),
@@ -177,7 +180,10 @@ class NewTaskSheetState extends State<NewTaskSheet> {
               borderRadius: BorderRadius.circular(12),
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.chipFill,
                   borderRadius: BorderRadius.circular(12),
@@ -195,7 +201,7 @@ class NewTaskSheetState extends State<NewTaskSheet> {
                 ),
               ),
             ),
-        
+
             const SizedBox(height: 16),
             Text('PRIORITY', style: AppTextStyle.labelSm),
             const SizedBox(height: 8),
@@ -213,7 +219,7 @@ class NewTaskSheetState extends State<NewTaskSheet> {
               ),
             ),
             const SizedBox(height: 16),
-        
+
             Text('CATEGORY', style: AppTextStyle.labelSm),
             const SizedBox(height: 8),
             Wrap(
@@ -228,7 +234,7 @@ class NewTaskSheetState extends State<NewTaskSheet> {
                     labelStyle: AppTextStyle.labelLg.copyWith(
                       color: _category == c ? Colors.white : AppColors.ink,
                     ),
-                    onSelected: (_)=> setState(()=> _category = c),
+                    onSelected: (_) => setState(() => _category = c),
                   ),
               ],
             ),

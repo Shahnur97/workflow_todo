@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:workflow_todo/core/database/app_database.dart';
 import '../models/subtask_model.dart';
 
@@ -27,14 +26,12 @@ class SubtaskRepository {
 
   Future<void> update(Subtask subtask) async {
     final db = await AppDatabase.instance.database;
-    final n = await db.update(
+    await db.update(
       'subtasks',
       subtask.toMap(),
-      where: 'id = ?', //may occur a bug
+      where: 'id = ?',
       whereArgs: [subtask.id],
     );
-    debugPrint('subtask update rows: $n');
-    debugPrint((await db.query('subtasks')).toString());
   }
 
   Future<void> delete(String taskId) async {
