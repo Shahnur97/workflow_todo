@@ -6,7 +6,7 @@ import '../models/task_model.dart';
 import 'package:uuid/uuid.dart';
 import 'dart:async';
 
-enum TaskChips { all, priority, work, personal } //Claude says it TaskFilter
+enum TaskChips { all, priority, work, personal }
 
 enum Bucket { today, week, month, dues }
 

@@ -9,7 +9,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final db = await AppDatabase.instance.database;
   debugPrint('DB opened at: ${db.path}');
-  runApp(const WorkFlow()); // keep whatever runApp line you already have
+  runApp(const WorkFlow());
 }
 
 class WorkFlow extends StatelessWidget {
