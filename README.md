@@ -1,17 +1,38 @@
-# workflow_todo
+# WorkFlow
+A mobile task management app built with Flutter and a custom FastAPI backend. WorkFlow helps you plan your day, organize tasks into lists, break work into subtasks, and see how productive you've been.
 
-A new Flutter project.
+# Screens
+  - Today: your agenda for the day</br>
+  - Lists: tasks grouped into projects or lists</br>
+  - Task Detail: task information with subtasks</br>
+  - Insights: a summary of your productivity (in progress)</br>
 
-## Getting Started
+# Features
+  - Create, edit, complete and delete tasks (full CRUD through the API)</br>
+  - Organize tasks into lists</br>
+  - Subtasks inside each task</br>
+  - Productivity insights (in progress)</br>
 
-This project is a starting point for a Flutter application.
+# Tech stack
+  - <b>Frontend:</b> Flutter, Dart, Provider</br>
+  - <b>Backend:</b> Python, FastAPI, SQLite</br>
+  - <b>Design:</b> UI based on a Stitch design</br>
 
-A few resources to get you started if this is your first Flutter project:
+# Getting started
+<b>Backend</b>
+  1. cd backend
+  2. pip install -r requirements.txt
+  3. uvicorn main:app --reload
+<b>App</b>
+  1. cd app
+  2. flutter pub get
+  3. Set the API based URL in the app. For a physical phone, use your PC,s local IP address instead of  `localhost`
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+# Screenshot
+![Home](screenshots/tasks.jpg)
+![Home](screenshots/new_task.jpg)
+![Home](screenshots/task_detail.jpg)
+![Home](screenshots/lists.jpg)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+# Author
+Mohammad Shah Nur
